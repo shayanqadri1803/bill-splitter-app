@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bill Buddy PKR</title>
+<style>
+  :root {
+    --bg-primary: #0f0f13;
+    --bg-secondary: #1a1a24;
+    --bg-card: #22223a;
+    --bg-input: #2a2a3d;
+    --accent: #7c5cbf;
+    --accent-light: #9b7de0;
+    --accent-glow: rgba(124,92,191,0.25);
+    --green: #4ade80;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --text-primary: #f0eeff;
+    --text-secondary: #a09cb8;
+    --border: #3a3a55;
+    --border-light: #4a4a65;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; overflow-x: hidden; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-primary); }
+  ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+  header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); border-bottom: 1px solid var(--border); padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(12px); }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 42px; height: 42px; background: linear-gradient(135deg, var(--accent), var(--accent-light)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 0 16px var(--accent-glow); }
+  .logo h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: 0.5px; }
+  .logo span { color: var(--accent-light); }
+  .header-badge { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 6px 14px; font-size: 0.8rem; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
+  .header-badge .dot { width: 7px; height: 7px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .container { max-width: 1100px; margin: 0 auto; padding: 28px 20px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media(max-width:768px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .card-title { font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .card-title .icon { font-size: 1.1rem; }
+  .section-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent-light); margin-bottom: 14px; }
+  .input-group { margin-bottom: 14px; }
+  .input-group label { display: block; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 6px; font-weight: 500; }
+  .input-row { display: flex; gap: 10px; }
+  .input-row input, .input-row select { flex: 1; }
+  input, select { width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-primary); padding: 10px 14px; font-size: 0.9rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+  input::placeholder { color: var(--text-secondary); }
+  select option { background: var(--bg-card); }
+  .btn { padding: 10px 18px; border-radius: var(--radius-sm); border: none; cursor: pointer; font-size: 0.88rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; white-space: nowrap; }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-light)); color: #fff; box-shadow: 0 4px 14px var(--accent-glow); }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px var(--accent-glow); }
+  .btn-secondary { background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); background: var(--bg-card); }
+  .btn-danger { background: rgba(248,113,113,0.15); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
+  .btn-danger:hover { background: rgba(248,113,113,0.25); }
+  .btn-success { background: rgba(74,222,128,0.15); color: var(--green); border: 1px solid rgba(74,222,128,0.3); }
+  .btn-success:hover { background: rgba(74,222,128,0.25); }
+  .btn-sm { padding: 6px 12px; font-size: 0.78rem; }
+  .btn-full { width: 100%; justify-content: center; }
+  .participants-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .participant-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 20px; padding: 6px 12px; font-size: 0.82rem; transition: all 0.2s; }
+  .participant-chip .avatar { width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; color: #fff; }
+  .participant-chip .remove-btn { background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 1rem; line-height: 1; padding: 0; margin-left: 2px; transition: color 0.2s; }
+  .participant-chip .remove-btn:hover { color: var(--red); }
+  .items-list { display: flex; flex-direction: column; gap: 10px; }
+  .item-row { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; animation: slideIn 0.2s ease; }
+  @keyframes slideIn { from{opacity:0;transform:translateY(-8px);} to{opacity:1;transform:translateY(0);} }
+  .item-info { flex: 1; min-width: 0; }
+  .item-name { font-weight: 600; font-size: 0.9rem; }
+  .item-meta { font-size: 0.75rem; color: var(--text-secondary); margin-top: 3px; }
+  .item-price { font-weight: 700; font-size: 1rem; color: var(--accent-light); white-space: nowrap; }
+  .item-actions { display: flex; gap: 6px; }
+  .shared-badge { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.5px; background: rgba(124,92,191,0.2); color: var(--accent-light); border: 1px solid rgba(124,92,191,0.4); border-radius: 10px; padding: 2px 8px; }
+  .empty-state { text-align: center; padding: 32px 20px; color: var(--text-secondary); }
+  .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .calc-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media(max-width:480px) { .calc-inputs { grid-template-columns: 1fr; } }
+  .calc-input-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; }
+  .calc-input-box label { font-size: 0.75rem; color: var(--text-secondary); display: block; margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; }
+  .input-with-symbol { position: relative; }
+  .input-with-symbol input { padding-right: 44px; }
+  .input-symbol { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 0.8rem; font-weight: 700; color: var(--accent-light); pointer-events: none; }
+  .summary-card { background: linear-gradient(135deg, #1e1a3a 0%, #2a1f4a 100%); border: 1px solid var(--accent); border-radius: var(--radius); padding: 22px; box-shadow: 0 0 30px var(--accent-glow); }
+  .summary-header { font-size: 1.1rem; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+  .grand-total-box { background: linear-gradient(135deg, var(--accent), var(--accent-light)); border-radius: var(--radius-sm); padding: 16px; text-align: center; margin-bottom: 18px; box-shadow: 0 4px 20px var(--accent-glow); }
+  .grand-total-label { font-size: 0.78rem; opacity: 0.85; margin-bottom: 4px; }
+  .grand-total-amount { font-size: 2rem; font-weight: 800; letter-spacing: 1px; }
+  .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 0.88rem; }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .label { color: var(--text-secondary); }
+  .summary-row .value { font-weight: 600; }
+  .value-green { color: var(--green); }
+  .value-red { color: var(--red); }
+  .value-yellow { color: var(--yellow); }
+  .person-cards { display: flex; flex-direction: column; gap: 12px; }
+  .person-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .person-card-header { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; transition: background 0.2s; }
+  .person-card-header:hover { background: var(--bg-input); }
+  .person-name-row { display: flex; align-items: center; gap: 10px; }
+  .person-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; color: #fff; }
+  .person-final { font-size: 1.1rem; font-weight: 800; color: var(--accent-light); }
+  .person-breakdown { padding: 0 16px 12px; display: none; border-top: 1px solid var(--border); }
+  .person-breakdown.open { display: block; }
+  .breakdown-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.82rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-label { color: var(--text-secondary); }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 14px; }
+  .toggle-label { font-size: 0.85rem; }
+  .toggle { position: relative; width: 44px; height: 24px; cursor: pointer; }
+  .toggle input { display: none; }
+  .toggle-slider { position: absolute; inset: 0; background: var(--border); border-radius: 12px; transition: 0.2s; }
+  .toggle-slider::before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: 0.2s; }
+  .toggle input:checked + .toggle-slider { background: var(--accent); }
+  .toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; animation: fadeIn 0.15s; }
+  @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+  .modal { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; width: 100%; max-width: 480px; box-shadow: 0 20px 60px rgba(0,0,0,0.6); animation: slideUp 0.2s ease; }
+  @keyframes slideUp { from{transform:translateY(20px);opacity:0;} to{transform:translateY(0);opacity:1;} }
+  .modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+  .modal-footer { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+  .participant-selector { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .selector-chip { padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-secondary); cursor: pointer; font-size: 0.82rem; font-weight: 500; transition: all 0.15s; display: flex; align-items: center; gap: 5px; }
+  .selector-chip.selected { background: rgba(124,92,191,0.25); border-color: var(--accent); color: var(--text-primary); }
+  .selector-chip.all-chip.selected { background: rgba(124,92,191,0.4); border-color: var(--accent-light); }
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 18px; font-size: 0.88rem; display: flex; align-items: center; gap: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); z-index: 9999; animation: toastIn 0.2s ease; max-width: 320px; }
+  @keyframes toastIn { from{transform:translateY(20px);opacity:0;} to{transform:translateY(0);opacity:1;} }
+  .tabs { display: flex; gap: 4px; margin-bottom: 22px; background: var(--bg-secondary); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+  .tab { flex: 1; padding: 9px 14px; border-radius: 8px; border: none; background: none; color: var(--text-secondary); cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .tab.active { background: var(--accent); color: #fff; box-shadow: 0 2px 10px var(--accent-glow); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .steps { display: flex; align-items: center; margin-bottom: 24px; }
+  .step { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-secondary); }
+  .step.active { color: var(--text-primary); }
+  .step-num { width: 26px; height: 26px; border-radius: 50%; background: var(--bg-input); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; }
+  .step.active .step-num { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .step.done .step-num { background: var(--green); border-color: var(--green); color: #fff; }
+  .step-line { flex: 1; height: 2px; background: var(--border); margin: 0 8px; }
+  .step-line.done { background: var(--green); }
+  .share-output { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; font-family: monospace; font-size: 0.82rem; line-height: 1.7; white-space: pre-wrap; max-height: 220px; overflow-y: auto; color: var(--text-secondary); }
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+  .tip-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-secondary); cursor: pointer; font-size: 0.8rem; transition: all 0.15s; font-weight: 600; }
+  .tip-btn.active, .tip-btn:hover { background: rgba(124,92,191,0.2); border-color: var(--accent); color: var(--accent-light); }
+  .count-badge { background: var(--accent); color: #fff; border-radius: 10px; font-size: 0.7rem; padding: 1px 7px; font-weight: 700; min-width: 20px; text-align: center; }
+  @media(max-width:480px) { .container{padding:16px 12px;} .card{padding:16px;} .modal{padding:20px;} .grand-total-amount{font-size:1.5rem;} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🧾</div>
+    <h1>Bill <span>Buddy</span></h1>
+  </div>
+  <div class="header-badge"><div class="dot"></div>PKR</div>
+</header>
+
+<div class="container">
+  <div class="steps" id="steps">
+    <div class="step done" id="step1"><div class="step-num">✓</div><span>Participants</span></div>
+    <div class="step-line done" id="line1"></div>
+    <div class="step active" id="step2"><div class="step-num">2</div><span>Items</span></div>
+    <div class="step-line" id="line2"></div>
+    <div class="step" id="step3"><div class="step-num">3</div><span>Summary</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('setup')">👥 Setup</button>
+    <button class="tab" onclick="switchTab('items')">🍽️ Items <span class="count-badge" id="itemCount">0</span></button>
+    <button class="tab" onclick="switchTab('summary')">📊 Summary</button>
+  </div>
+
+  <!-- TAB 1: SETUP -->
+  <div class="tab-content active" id="tab-setup">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><span class="icon">👥</span> Participants</div></div>
+          <div class="section-label">Add People to the Bill</div>
+          <div class="input-row">
+            <input type="text" id="personName" placeholder="Enter name..." maxlength="20" onkeydown="if(event.key==='Enter')addParticipant()">
+            <button class="btn btn-primary" onclick="addParticipant()">+ Add</button>
+          </div>
+          <div class="participants-grid" id="participantsGrid">
+            <div style="color:var(--text-secondary);font-size:0.85rem;padding:8px 0">No participants yet. Add at least 2 people.</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:20px">
+          <div class="card-header"><div class="card-title"><span class="icon">💰</span> Tax, Tip & Discount</div></div>
+
+          <div class="calc-inputs">
+            <div class="calc-input-box">
+              <label>GST / Tax Rate</label>
+              <div class="input-with-symbol">
+                <input type="number" id="taxRate" placeholder="0" min="0" max="100" step="0.5" value="16" oninput="recalculate()">
+                <span class="input-symbol">%</span>
+              </div>
+            </div>
+            <div class="calc-input-box" id="flatDiscountBox">
+              <label>Discount Amount</label>
+              <div class="input-with-symbol">
+                <input type="number" id="discountAmount" placeholder="0" min="0" step="1" value="0" oninput="recalculate()">
+                <span class="input-symbol">Rs</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="section-label">Discount Method</div>
+          <div style="display:flex;gap:6px;margin-bottom:14px">
+            <button class="tip-btn active" id="discModeFlat" onclick="setDiscountMode('flat')">Flat Amount</button>
+            <button class="tip-btn" id="discModeBill" onclick="setDiscountMode('bill')">Bill Before &amp; After</button>
+          </div>
+
+          <div id="billDiscountBox" style="display:none">
+            <div class="calc-inputs">
+              <div class="calc-input-box">
+                <label>Bill Before Discount</label>
+                <div class="input-with-symbol">
+                  <input type="number" id="billBefore" placeholder="0" min="0" step="1" oninput="computeBillDiscount()">
+                  <span class="input-symbol">Rs</span>
+                </div>
+              </div>
+              <div class="calc-input-box">
+                <label>Bill After Discount</label>
+                <div class="input-with-symbol">
+                  <input type="number" id="billAfter" placeholder="0" min="0" step="1" oninput="computeBillDiscount()">
+                  <span class="input-symbol">Rs</span>
+                </div>
+              </div>
+            </div>
+            <div id="billDiscPreview" style="display:none;margin-top:10px;padding:10px 14px;background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.3);border-radius:var(--radius-sm);font-size:0.83rem;color:var(--green)"></div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="section-label">Tip / Service Charge (Optional)</div>
+          <div class="input-with-symbol" style="margin-top:8px">
+            <input type="number" id="tipAmount" placeholder="Enter tip amount in PKR" min="0" step="1" value="0" oninput="recalculate()">
+            <span class="input-symbol">Rs</span>
+          </div>
+          <div style="font-size:0.76rem;color:var(--text-secondary);margin-top:6px">💡 Tip is split equally among all participants.</div>
+
+          <div class="divider"></div>
+          <div class="toggle-row">
+            <span class="toggle-label">🔢 Round to nearest Rupee</span>
+            <label class="toggle"><input type="checkbox" id="roundToggle" checked onchange="recalculate()"><div class="toggle-slider"></div></label>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:16px"><span class="icon">👥</span> Participants Overview</div>
+          <div id="overviewList">
+            <div class="empty-state"><div class="empty-icon">👤</div><div>No participants yet. Add at least 2 people to get started.</div></div>
+          </div>
+        </div>
+        <div style="margin-top:20px">
+          <button class="btn btn-primary btn-full" onclick="switchTab('items')" style="padding:14px">🍽️ Proceed to Add Items →</button>
+          <button class="btn btn-danger btn-full" onclick="clearAll()" style="margin-top:10px;padding:10px">🗑️ Clear All</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ITEMS -->
+  <div class="tab-content" id="tab-items">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><span class="icon">➕</span> Add New Item</div></div>
+          <div class="input-group">
+            <label>Item / Dish Name</label>
+            <input type="text" id="itemName" placeholder="e.g. Biryani, Karahi..." maxlength="40">
+          </div>
+          <div class="input-group">
+            <label>Price (PKR)</label>
+            <div class="input-with-symbol">
+              <input type="number" id="itemPrice" placeholder="0" min="0" step="1">
+              <span class="input-symbol">Rs</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Assign To</label>
+            <div class="participant-selector" id="participantSelector">
+              <div style="color:var(--text-secondary);font-size:0.82rem">Add participants first in the Setup tab.</div>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-full" style="margin-top:6px" onclick="addItem()">+ Add Item to Bill</button>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">🍽️</span> Items Added</div>
+            <span class="count-badge" id="itemCountBadge">0</span>
+          </div>
+          <div id="itemsList">
+            <div class="empty-state"><div class="empty-icon">🍽️</div><div>No items added yet.</div></div>
+          </div>
+        </div>
+        <div style="margin-top:20px">
+          <button class="btn btn-primary btn-full" onclick="switchTab('summary')" style="padding:14px">📊 View Summary →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: SUMMARY -->
+  <div class="tab-content" id="tab-summary">
+    <div id="summaryEmpty" class="empty-state" style="padding:60px 20px">
+      <div class="empty-icon">📊</div>
+      <div>Add participants and items first, then come back here for the full breakdown.</div>
+      <button class="btn btn-primary" style="margin-top:20px" onclick="switchTab('setup')">← Go to Setup</button>
+    </div>
+    <div id="summaryContent" style="display:none">
+      <div class="grid">
+        <div>
+          <div class="summary-card" id="grandSummary"></div>
+          <div class="card" style="margin-top:20px">
+            <div class="card-title" style="margin-bottom:16px"><span>📤</span> Share Bill</div>
+            <div class="share-output" id="shareOutput">Your bill summary will appear here once items are added.</div>
+            <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+              <button class="btn btn-secondary" onclick="copyBill()">📋 Copy Text</button>
+              <button class="btn btn-success" onclick="shareWhatsApp()">💬 WhatsApp</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:16px"><span>👤</span> Per-Person Breakdown</div>
+            <div class="person-cards" id="personCards"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <div class="modal-title">✏️ Edit Item</div>
+    <div class="input-group">
+      <label>Item Name</label>
+      <input type="text" id="editItemName">
+    </div>
+    <div class="input-group">
+      <label>Price (PKR)</label>
+      <div class="input-with-symbol">
+        <input type="number" id="editItemPrice">
+        <span class="input-symbol">Rs</span>
+      </div>
+    </div>
+    <div class="input-group">
+      <label>Assign To</label>
+      <div class="participant-selector" id="editParticipantSelector"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Clear Confirm Modal -->
+<div id="clearModal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <div class="modal-title">⚠️ Clear All Data?</div>
+    <p style="color:var(--text-secondary);font-size:0.9rem;line-height:1.6">This will remove all participants, items, and settings. This action cannot be undone.</p>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="document.getElementById('clearModal').style.display='none'">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmClear()">Yes, Clear All</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS = ['#7c5cbf','#e05588','#3bb0e0','#e07c3b','#3be0a0','#e0d43b','#e03b3b','#3b5ce0'];
+let participants = [];
+let items = [];
+let editIdx = -1;
+let discountMode = 'flat';
+
+// ─── Utils ────────────────────────────────────────────────
+function fmtPKR(n) {
+  const doRound = document.getElementById('roundToggle')?.checked;
+  const val = doRound ? Math.round(n) : +n.toFixed(2);
+  return 'Rs ' + val.toLocaleString('en-PK', {
+    minimumFractionDigits: doRound ? 0 : 2,
+    maximumFractionDigits: doRound ? 0 : 2
+  });
+}
+function getColor(i) { return COLORS[i % COLORS.length]; }
+function getInitial(name) { return name.trim().charAt(0).toUpperCase(); }
+function showToast(msg, icon='✅') {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2800);
+}
+
+// ─── Participants ─────────────────────────────────────────
+function addParticipant() {
+  const inp = document.getElementById('personName');
+  const name = inp.value.trim();
+  if (!name) { showToast('Enter a name first', '⚠️'); return; }
+  if (participants.includes(name)) { showToast('Name already added', '⚠️'); return; }
+  if (participants.length >= 8) { showToast('Max 8 participants', '⚠️'); return; }
+  participants.push(name);
+  inp.value = '';
+  renderParticipants();
+  renderParticipantSelector('participantSelector', []);
+  recalculate();
+  showToast(`${name} added!`);
+}
+function removeParticipant(i) {
+  const name = participants[i];
+  items = items.filter(item => {
+    item.assignedTo = item.assignedTo.filter(p => p !== name);
+    return item.assignedTo.length > 0;
+  });
+  participants.splice(i, 1);
+  renderParticipants();
+  renderParticipantSelector('participantSelector', []);
+  renderItems();
+  recalculate();
+}
+function renderParticipants() {
+  const grid = document.getElementById('participantsGrid');
+  if (participants.length === 0) {
+    grid.innerHTML = '<div style="color:var(--text-secondary);font-size:0.85rem;padding:8px 0">No participants yet. Add at least 2 people.</div>';
+    updateStepIndicator('setup');
+    return;
+  }
+  grid.innerHTML = participants.map((p, i) => `
+    <div class="participant-chip">
+      <div class="avatar" style="background:${getColor(i)}">${getInitial(p)}</div>
+      <span>${p}</span>
+      <button class="remove-btn" onclick="removeParticipant(${i})" title="Remove">×</button>
+    </div>`).join('');
+  updateStepIndicator('setup');
+}
+function renderOverview() {
+  const el = document.getElementById('overviewList');
+  if (participants.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">👤</div><div>No participants yet. Add at least 2 people to get started.</div></div>';
+    return;
+  }
+  el.innerHTML = `
+    <div class="section-label">Added Participants (${participants.length})</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${participants.map((p, i) => `
+        <div style="display:flex;align-items:center;gap:12px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px">
+          <div class="person-avatar" style="background:${getColor(i)};width:36px;height:36px;font-size:0.9rem">${getInitial(p)}</div>
+          <div style="flex:1">
+            <div style="font-weight:600;font-size:0.95rem">${p}</div>
+            <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:2px">Participant #${i + 1}</div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="removeParticipant(${i})">Remove</button>
+        </div>`).join('')}
+    </div>
+    ${participants.length < 2
+      ? `<div style="margin-top:12px;padding:10px 14px;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.3);border-radius:var(--radius-sm);font-size:0.82rem;color:var(--yellow)">⚠️ Add at least 2 participants to split the bill.</div>`
+      : `<div style="margin-top:12px;padding:10px 14px;background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.3);border-radius:var(--radius-sm);font-size:0.82rem;color:var(--green)">✅ Ready! Proceed to add items.</div>`}`;
+}
+
+// ─── Participant Selector ─────────────────────────────────
+function renderParticipantSelector(targetId, selectedArr) {
+  const el = document.getElementById(targetId);
+  if (!el) return;
+  if (participants.length === 0) {
+    el.innerHTML = '<div style="color:var(--text-secondary);font-size:0.82rem">Add participants first in the Setup tab.</div>';
+    return;
+  }
+  const allSelected = selectedArr.length === participants.length && participants.length > 0;
+  el.innerHTML = `
+    <div class="selector-chip all-chip ${allSelected ? 'selected' : ''}" onclick="toggleAll('${targetId}')">🍽️ Shared (All)</div>
+    ${participants.map((p, i) => `
+      <div class="selector-chip ${selectedArr.includes(p) ? 'selected' : ''}" onclick="togglePerson('${targetId}','${encodeURIComponent(p)}')">
+        <span style="width:12px;height:12px;background:${getColor(i)};border-radius:50%;display:inline-block;flex-shrink:0"></span>
+        <span class="chip-name">${p}</span>
+      </div>`).join('')}`;
+}
+function toggleAll(targetId) {
+  const el = document.getElementById(targetId);
+  const allChip = el.querySelector('.all-chip');
+  const chips = el.querySelectorAll('.selector-chip:not(.all-chip)');
+  const allSelected = allChip.classList.contains('selected');
+  chips.forEach(c => c.classList.toggle('selected', !allSelected));
+  allChip.classList.toggle('selected', !allSelected);
+}
+function togglePerson(targetId, encodedName) {
+  const name = decodeURIComponent(encodedName);
+  const el = document.getElementById(targetId);
+  const chips = el.querySelectorAll('.selector-chip:not(.all-chip)');
+  chips.forEach(c => {
+    if (c.querySelector('.chip-name')?.textContent.trim() === name) {
+      c.classList.toggle('selected');
+    }
+  });
+  const selectedCount = el.querySelectorAll('.selector-chip:not(.all-chip).selected').length;
+  el.querySelector('.all-chip').classList.toggle('selected', selectedCount === participants.length);
+}
+function getSelectedPeople(targetId) {
+  const el = document.getElementById(targetId);
+  if (!el) return [];
+  return [...el.querySelectorAll('.selector-chip:not(.all-chip).selected')]
+    .map(c => c.querySelector('.chip-name')?.textContent.trim())
+    .filter(Boolean);
+}
+
+// ─── Items ────────────────────────────────────────────────
+function addItem() {
+  const name = document.getElementById('itemName').value.trim();
+  const price = parseFloat(document.getElementById('itemPrice').value);
+  if (!name) { showToast('Enter item name', '⚠️'); return; }
+  if (isNaN(price) || price <= 0) { showToast('Enter a valid price', '⚠️'); return; }
+  const assigned = getSelectedPeople('participantSelector');
+  if (assigned.length === 0) { showToast('Assign to at least one person', '⚠️'); return; }
+  items.push({ name, price, assignedTo: assigned });
+  document.getElementById('itemName').value = '';
+  document.getElementById('itemPrice').value = '';
+  renderParticipantSelector('participantSelector', []);
+  renderItems();
+  recalculate();
+  showToast(`${name} added!`);
+}
+function removeItem(i) {
+  items.splice(i, 1);
+  renderItems();
+  recalculate();
+  showToast('Item removed', '🗑️');
+}
+function renderItems() {
+  const list = document.getElementById('itemsList');
+  const count = items.length;
+  document.getElementById('itemCount').textContent = count;
+  document.getElementById('itemCountBadge').textContent = count;
+  if (count === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">🍽️</div><div>No items added yet.</div></div>';
+    return;
+  }
+  list.innerHTML = `<div class="items-list">${items.map((item, i) => {
+    const isShared = item.assignedTo.length === participants.length && participants.length > 0;
+    const assignStr = isShared ? 'Shared (All)' : item.assignedTo.join(', ');
+    return `<div class="item-row">
+      <div class="item-info">
+        <div class="item-name">${item.name} ${isShared ? '<span class="shared-badge">SHARED</span>' : ''}</div>
+        <div class="item-meta">${assignStr}</div>
+      </div>
+      <div class="item-price">${fmtPKR(item.price)}</div>
+      <div class="item-actions">
+        <button class="btn btn-secondary btn-sm" onclick="openEdit(${i})">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="removeItem(${i})">🗑️</button>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+// ─── Edit Modal ───────────────────────────────────────────
+function openEdit(i) {
+  editIdx = i;
+  const item = items[i];
+  document.getElementById('editItemName').value = item.name;
+  document.getElementById('editItemPrice').value = item.price;
+  renderParticipantSelector('editParticipantSelector', item.assignedTo);
+  document.getElementById('editModal').style.display = 'flex';
+}
+function closeEditModal() { document.getElementById('editModal').style.display = 'none'; editIdx = -1; }
+function saveEdit() {
+  if (editIdx < 0) return;
+  const name = document.getElementById('editItemName').value.trim();
+  const price = parseFloat(document.getElementById('editItemPrice').value);
+  if (!name || isNaN(price) || price <= 0) { showToast('Check inputs', '⚠️'); return; }
+  const assigned = getSelectedPeople('editParticipantSelector');
+  if (assigned.length === 0) { showToast('Assign to at least one person', '⚠️'); return; }
+  items[editIdx] = { name, price, assignedTo: assigned };
+  closeEditModal();
+  renderItems();
+  recalculate();
+  showToast('Item updated!');
+}
+
+// ─── Discount Mode ────────────────────────────────────────
+function setDiscountMode(mode) {
+  discountMode = mode;
+  document.getElementById('discModeFlat').classList.toggle('active', mode === 'flat');
+  document.getElementById('discModeBill').classList.toggle('active', mode === 'bill');
+  document.getElementById('flatDiscountBox').style.display = mode === 'flat' ? '' : 'none';
+  document.getElementById('billDiscountBox').style.display = mode === 'bill' ? '' : 'none';
+  if (mode === 'flat') {
+    document.getElementById('billBefore').value = '';
+    document.getElementById('billAfter').value = '';
+    document.getElementById('billDiscPreview').style.display = 'none';
+  }
+  recalculate();
+}
+function computeBillDiscount() {
+  const before = parseFloat(document.getElementById('billBefore').value) || 0;
+  const after  = parseFloat(document.getElementById('billAfter').value)  || 0;
+  const preview = document.getElementById('billDiscPreview');
+  preview.style.background  = 'rgba(74,222,128,0.1)';
+  preview.style.borderColor = 'rgba(74,222,128,0.3)';
+  preview.style.color       = 'var(--green)';
+  if (before > 0 && after > 0 && before > after) {
+    const disc = before - after;
+    preview.style.display = 'block';
+    preview.innerHTML = `🎟️ Discount detected: <strong>Rs ${disc.toLocaleString('en-PK')}</strong> (${((disc/before)*100).toFixed(1)}% off) — split proportionally by each person's share.`;
+  } else if (before > 0 && after >= before) {
+    preview.style.display = 'block';
+    preview.style.background  = 'rgba(248,113,113,0.1)';
+    preview.style.borderColor = 'rgba(248,113,113,0.3)';
+    preview.style.color       = 'var(--red)';
+    preview.innerHTML = '⚠️ Bill after discount must be less than bill before discount.';
+  } else {
+    preview.style.display = 'none';
+  }
+  recalculate();
+}
+
+// ─── Core Calculation ─────────────────────────────────────
+function recalculate() {
+  // Always refresh overview
+  renderOverview();
+
+  if (participants.length === 0 || items.length === 0) {
+    renderSummary(null, 0, 0, 0, false);
+    return;
+  }
+
+  const tax     = parseFloat(document.getElementById('taxRate').value)    || 0;
+  const tipFlat = parseFloat(document.getElementById('tipAmount').value)  || 0;
+  const tipPerPerson = participants.length > 0 ? tipFlat / participants.length : 0;
+
+  // Determine total discount
+  let totalDiscount    = 0;
+  let useRatioDiscount = false;
+  if (discountMode === 'flat') {
+    totalDiscount = parseFloat(document.getElementById('discountAmount').value) || 0;
+  } else {
+    const before = parseFloat(document.getElementById('billBefore').value) || 0;
+    const after  = parseFloat(document.getElementById('billAfter').value)  || 0;
+    if (before > 0 && after > 0 && before > after) {
+      totalDiscount    = before - after;
+      useRatioDiscount = true;
+    }
+  }
+
+  // Build per-person subtotals
+  const results = {};
+  participants.forEach(p => { results[p] = { subtotal: 0, items: [] }; });
+  items.forEach(item => {
+    const share = item.price / item.assignedTo.length;
+    item.assignedTo.forEach(p => {
+      if (results[p]) {
+        results[p].subtotal += share;
+        results[p].items.push({ name: item.name, amount: share, shared: item.assignedTo.length > 1 });
+      }
+    });
+  });
+
+  const grandSubtotal = participants.reduce((s, p) => s + results[p].subtotal, 0);
+
+  participants.forEach(p => {
+    const sub    = results[p].subtotal;
+    const taxAmt = sub * (tax / 100);
+    const tipAmt = tipPerPerson;
+    
+    // Calculate discount as percentage of total bill applied to each person's subtotal
+    let discAmt = 0;
+    if (totalDiscount > 0) {
+      if (useRatioDiscount) {
+        // Ratio mode: person's share of discount = their share of the bill
+        discAmt = grandSubtotal > 0 ? (sub / grandSubtotal) * totalDiscount : totalDiscount / participants.length;
+      } else {
+        // Flat mode: discount as % of total bill, applied to each person's subtotal
+        const discountPercentage = grandSubtotal > 0 ? (totalDiscount / grandSubtotal) * 100 : 0;
+        discAmt = sub * (discountPercentage / 100);
+      }
+    }
+
+    results[p].tax      = taxAmt;
+    results[p].tip      = tipAmt;
+    results[p].discount = discAmt;
+    results[p].final    = Math.max(0, sub + taxAmt + tipAmt - discAmt);
+  });
+
+  renderSummary(results, tax, totalDiscount, tipFlat, useRatioDiscount);
+}
+
+// ─── Summary ──────────────────────────────────────────────
+function renderSummary(results, tax, disc, tipFlat, useRatioDiscount) {
+  const emptyEl   = document.getElementById('summaryEmpty');
+  const contentEl = document.getElementById('summaryContent');
+  if (!results || participants.length === 0 || items.length === 0) {
+    emptyEl.style.display   = 'block';
+    contentEl.style.display = 'none';
+    return;
+  }
+  emptyEl.style.display   = 'none';
+  contentEl.style.display = 'block';
+
+  const total     = Object.values(results).reduce((s, r) => s + r.final,    0);
+  const totalTax  = Object.values(results).reduce((s, r) => s + r.tax,      0);
+  const subtotals = Object.values(results).reduce((s, r) => s + r.subtotal, 0);
+
+  const discBadge = useRatioDiscount
+    ? '<span style="font-size:0.72rem;background:rgba(124,92,191,0.2);color:var(--accent-light);border-radius:8px;padding:1px 7px;margin-left:4px">RATIO</span>'
+    : '<span style="font-size:0.72rem;background:rgba(255,255,255,0.08);color:var(--text-secondary);border-radius:8px;padding:1px 7px;margin-left:4px">% OF BILL</span>';
+
+  document.getElementById('grandSummary').innerHTML = `
+    <div class="summary-header">📊 Bill Summary</div>
+    <div class="grand-total-box">
+      <div class="grand-total-label">Grand Total</div>
+      <div class="grand-total-amount">${fmtPKR(total)}</div>
+    </div>
+    <div class="summary-row"><div class="label">👥 People</div><div class="value">${participants.length}</div></div>
+    <div class="summary-row"><div class="label">🍽️ Items</div><div class="value">${items.length}</div></div>
+    <div class="summary-row"><div class="label">📋 Subtotal</div><div class="value">${fmtPKR(subtotals)}</div></div>
+    <div class="summary-row"><div class="label">💸 Tax (${tax}%)</div><div class="value value-red">+${fmtPKR(totalTax)}</div></div>
+    ${tipFlat > 0 ? `<div class="summary-row"><div class="label">🤝 Tip</div><div class="value value-yellow">+${fmtPKR(tipFlat)}</div></div>` : ''}
+    ${disc > 0    ? `<div class="summary-row"><div class="label">🎟️ Discount ${discBadge}</div><div class="value value-green">-${fmtPKR(disc)}</div></div>` : ''}`;
+
+  // Per-person cards
+  document.getElementById('personCards').innerHTML = participants.map((p, i) => {
+    const r = results[p];
+    return `<div class="person-card">
+      <div class="person-card-header" onclick="toggleBreakdown('bd_${i}')">
+        <div class="person-name-row">
+          <div class="person-avatar" style="background:${getColor(i)}">${getInitial(p)}</div>
+          <div>
+            <div style="font-weight:700">${p}</div>
+            <div style="font-size:0.75rem;color:var(--text-secondary)">${r.items.length} item(s) · tap for details</div>
+          </div>
+        </div>
+        <div class="person-final">${fmtPKR(r.final)}</div>
+      </div>
+      <div class="person-breakdown" id="bd_${i}">
+        <div style="padding-top:10px">
+          ${r.items.map(it => `<div class="breakdown-row"><div class="breakdown-label">${it.name}${it.shared ? ' <span class="shared-badge">split</span>' : ''}</div><div>${fmtPKR(it.amount)}</div></div>`).join('')}
+          <div class="breakdown-row" style="border-top:1px solid var(--border);margin-top:6px;padding-top:8px"><div class="breakdown-label">Subtotal</div><div>${fmtPKR(r.subtotal)}</div></div>
+          <div class="breakdown-row"><div class="breakdown-label" style="color:var(--red)">Tax (${tax}%)</div><div style="color:var(--red)">+${fmtPKR(r.tax)}</div></div>
+          ${tipFlat > 0 ? `<div class="breakdown-row"><div class="breakdown-label" style="color:var(--yellow)">Tip (equal split)</div><div style="color:var(--yellow)">+${fmtPKR(r.tip)}</div></div>` : ''}
+          ${disc > 0    ? `<div class="breakdown-row"><div class="breakdown-label" style="color:var(--green)">Discount (${useRatioDiscount ? 'ratio' : '% of bill'})</div><div style="color:var(--green)">-${fmtPKR(r.discount)}</div></div>` : ''}
+          <div class="breakdown-row" style="font-weight:700;font-size:1rem;color:var(--accent-light)"><div>Total</div><div>${fmtPKR(r.final)}</div></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  buildShareText(results, total, tax, disc, tipFlat, useRatioDiscount);
+}
+
+function toggleBreakdown(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('open');
+}
+
+// ─── Share Text ───────────────────────────────────────────
+function buildShareText(results, total, tax, disc, tipFlat, useRatioDiscount) {
+  const lines = [];
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━');
+  lines.push('     🧾 BILL BUDDY PKR');
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━');
+  lines.push('');
+  participants.forEach(p => {
+    const r = results[p];
+    lines.push(`👤 ${p}`);
+    r.items.forEach(it => lines.push(`   • ${it.name}${it.shared ? ' (split)' : ''}: ${fmtPKR(it.amount)}`));
+    lines.push(`   Subtotal: ${fmtPKR(r.subtotal)}`);
+    if (tax     > 0) lines.push(`   Tax (${tax}%): +${fmtPKR(r.tax)}`);
+    if (tipFlat > 0) lines.push(`   Tip (equal split): +${fmtPKR(r.tip)}`);
+    if (disc    > 0) lines.push(`   Discount (${useRatioDiscount ? 'ratio-based' : '% of bill'}): -${fmtPKR(r.discount)}`);
+    lines.push(`   ▶ Total: ${fmtPKR(r.final)}`);
+    lines.push('');
+  });
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━');
+  lines.push(`GRAND TOTAL: ${fmtPKR(total)}`);
+  lines.push('━━━━━━━━━━━━━━━━━━━━━━');
+  const txt = lines.join('\n');
+  document.getElementById('shareOutput').textContent = txt;
+  window._shareText = txt;
+}
+
+function copyBill() {
+  if (!window._shareText) { showToast('Nothing to copy yet', '⚠️'); return; }
+  navigator.clipboard.writeText(window._shareText).then(() => showToast('Copied to clipboard!'));
+}
+function shareWhatsApp() {
+  if (!window._shareText) { showToast('Nothing to share yet', '⚠️'); return; }
+  window.open('https://wa.me/?text=' + encodeURIComponent(window._shareText), '_blank');
+}
+
+// ─── Tabs & Steps ─────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  const tabs = ['setup','items','summary'];
+  document.querySelectorAll('.tab')[tabs.indexOf(tab)].classList.add('active');
+  updateStepIndicator(tab);
+  if (tab === 'summary') recalculate();
+}
+function updateStepIndicator(activeTab) {
+  const s1 = document.getElementById('step1');
+  const s2 = document.getElementById('step2');
+  const s3 = document.getElementById('step3');
+  const l1 = document.getElementById('line1');
+  const l2 = document.getElementById('line2');
+  const hasP = participants.length >= 2;
+  const hasI = items.length > 0;
+
+  s1.className = hasP ? 'step done' : (activeTab === 'setup' ? 'step active' : 'step');
+  s1.querySelector('.step-num').textContent = hasP ? '✓' : '1';
+  l1.className = 'step-line' + (hasP ? ' done' : '');
+
+  s2.className = (hasI && hasP) ? 'step done' : (activeTab === 'items' ? 'step active' : 'step');
+  s2.querySelector('.step-num').textContent = (hasI && hasP) ? '✓' : '2';
+  l2.className = 'step-line' + (hasI && hasP ? ' done' : '');
+
+  s3.className = activeTab === 'summary' ? 'step active' : 'step';
+  s3.querySelector('.step-num').textContent = '3';
+}
+
+// ─── Clear ────────────────────────────────────────────────
+function clearAll() { document.getElementById('clearModal').style.display = 'flex'; }
+function confirmClear() {
+  participants = [];
+  items = [];
+  document.getElementById('taxRate').value = '16';
+  document.getElementById('discountAmount').value = '0';
+  document.getElementById('tipAmount').value = '0';
+  document.getElementById('billBefore').value = '';
+  document.getElementById('billAfter').value = '';
+  document.getElementById('billDiscPreview').style.display = 'none';
+  document.getElementById('shareOutput').textContent = 'Your bill summary will appear here once items are added.';
+  window._shareText = null;
+  setDiscountMode('flat');
+  document.getElementById('clearModal').style.display = 'none';
+  renderParticipants();
+  renderParticipantSelector('participantSelector', []);
+  renderItems();
+  recalculate();
+  switchTab('setup');
+  showToast('All data cleared', '🗑️');
+}
+
+// Close modals on overlay click
+document.getElementById('editModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeEditModal(); });
+document.getElementById('clearModal').addEventListener('click', e => { if(e.target===e.currentTarget) document.getElementById('clearModal').style.display='none'; });
+
+// Init
+renderParticipants();
+renderOverview();
+updateStepIndicator('setup');
+recalculate();
+</script>
+</body>
+</html>
