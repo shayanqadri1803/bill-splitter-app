@@ -384,7 +384,12 @@
 </div>
 
 <script>
-const COLORS = ['#7c5cbf','#e05588','#3bb0e0','#e07c3b','#3be0a0','#e0d43b','#e03b3b','#3b5ce0'];
+const MAX_PARTICIPANTS = 20;
+const COLORS = [
+  '#7c5cbf','#e05588','#3bb0e0','#e07c3b','#3be0a0','#e0d43b','#e03b3b','#3b5ce0',
+  '#a855d6','#d64f6f','#2e9bbf','#bf6a2e','#2ebf85','#bf9c2e','#bf3f6a','#5a3bd6',
+  '#4f8fd6','#8fbf2e','#d67f2e','#2ebfa8'
+];
 let participants = [];
 let items = [];
 let editIdx = -1;
@@ -415,7 +420,7 @@ function addParticipant() {
   const name = inp.value.trim();
   if (!name) { showToast('Enter a name first', '⚠️'); return; }
   if (participants.includes(name)) { showToast('Name already added', '⚠️'); return; }
-  if (participants.length >= 8) { showToast('Max 8 participants', '⚠️'); return; }
+  if (participants.length >= MAX_PARTICIPANTS) { showToast(`Max ${MAX_PARTICIPANTS} participants`, '⚠️'); return; }
   participants.push(name);
   inp.value = '';
   renderParticipants();
@@ -675,7 +680,7 @@ function recalculate() {
     const sub    = results[p].subtotal;
     const taxAmt = sub * (tax / 100);
     const tipAmt = tipPerPerson;
-    
+
     // Calculate discount as percentage of total bill applied to each person's subtotal
     let discAmt = 0;
     if (totalDiscount > 0) {
